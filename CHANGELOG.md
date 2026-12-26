@@ -32,3 +32,7 @@
 - node test-v04.cjs: simulated DOM/canvas regression checks for movement/joystick, nine interactions, house, XP, class, practice, duel, reload, legacy migration and all scene render paths.
 - Browser direct local file launch was blocked in the execution environment. Physical mobile testing is pending.
 
+
+## 실제 배포판 플레이 검증
+v0.4.1 독립 테스트 캐릭터로 조이스틱을 직접 조작해 9단계 입학 여행을 처음부터 완료. 장소 안내 전환, 카메라 버튼 및 드래그, 목표 보기, 별무리 배정, Lv.2 / 100 XP 보상과 새로고침 복원 확인. 사용자 본 저장과 분리된 세션을 사용함.
+재검토 후 알림 위치를 화면 아래로 이동하고, 열차 객실 천장/조명 및 좁은 실내에 적합한 짧고 낮은 카메라 추가. 회귀 테스트 통과.
