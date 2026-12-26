@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Hogwarts Magic · v0.2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#392458,transparent 75%),#100e20;color:#f5ecde;font:16px/1.6 system-ui,sans-serif;min-height:100vh}main{max-width:770px;margin:auto;padding:18px;text-align:center}h1,h2,b{font-family:Batang,serif;color:#ffdf9d}h1{font-size:clamp(28px,6vw,44px);margin:4px;letter-spacing:.06em}h2{margin:12px 0}small,span{display:block;color:#ccbedd;font:14px/1.6 system-ui}header{font:13px Georgia;letter-spacing:4px;color:#ebc785;margin:8px}svg{display:block;width:100%;border-radius:100% 100% 6px 6px/45% 45% 6px 6px;border:1px solid #a78353}section,article,button,input{background:#251e39;border:1px solid #584366;border-radius:10px;padding:14px;color:inherit;font:inherit;min-width:0}section{margin:12px 0}form{background:linear-gradient(115deg,#f7e6c5,#e5c99b);color:#40263a;padding:20px;max-width:500px;margin:-25px auto 15px;position:relative;box-shadow:0 12px 45px #0c0517;border:5px double #966838;border-radius:5px;font-family:Batang,serif}form h2{color:#582844;margin:0}input{width:100%;background:#fff9;border-color:#99784e;text-align:center;margin:10px auto}button{cursor:pointer;min-height:46px;background:#38294f;padding:10px;font-weight:600;overflow-wrap:anywhere}button:hover:enabled,button.active{border-color:#ffda8f;background:#533976}button:disabled{opacity:.57;cursor:default}button.gold{background:linear-gradient(#ffe4ac,#d4a159);color:#331f38;border-color:#ffd283;width:100%}button.gold:hover{background:#fff0bd}form button{width:100%;background:#482654}nav,.grid,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}nav{grid-template-columns:repeat(4,1fr);margin:12px 0;gap:5px}nav button{font-size:15px;padding:6px 0}.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}progress{width:100%;height:12px;accent-color:#eabe76}.hp{accent-color:#66dcbd}article{text-align:left}article button{width:100%;margin-top:8px}.lesson{display:block;width:100%;margin:9px 0;text-align:left;padding:13px 17px}.lesson b{font-size:18px}.note{color:#ffe2a6;margin:10px 0;overflow-wrap:anywhere}.locked{opacity:.65}footer{margin:20px auto;color:#baaacb;font-size:13px}details{margin:12px auto;text-align:left}summary{cursor:pointer;padding:10px;text-align:center}strong{overflow-wrap:anywhere}@media(max-width:520px){main{padding:12px}.books{grid-template-columns:1fr}form{margin-top:-8px}section{padding:10px}.grid button{font-size:14px}header{letter-spacing:2px}}
+</style>
+<main><header>✧　HOGWARTS MAGIC　✧</header><div id="view"></div><footer id="save"></footer><details><summary>기록 관리 · 버전 기록</summary><div class="grid"><button id="backup">기록 내보내기</button><button onclick="document.querySelector('#file').click()">기록 불러오기</button></div><input hidden type=file id=file accept=".json"><p>같은 기기와 브라우저에서 이어서 플레이합니다. 파일을 옮기거나 브라우저 데이터를 삭제하기 전에 기록을 내보내세요.</p><b>v0.2 · Hogwarts Magic</b><p>독립 실행, 자동 저장과 복원, 모바일 레이아웃, 주문 연습, 전투 효과 추가. 주문별 추가 효과는 마법책에서 확인하세요. 시험 적용 중인 효과는 결투마다 각 1회 발동합니다. 방어와 회복은 매번 적용됩니다. 결투는 양쪽 모두 100 HP로 시작하며 연습은 보상이 없습니다.</p><b>v0.1 · 인수인계 기준</b><p>입학, 일일 수업 3종, 주문 8종, 약초 4종, 학생 기록, 성장, 결투와 휴식. 게임 속 날짜를 사용합니다. 습득 순서, 피해량, 보상은 임시 수치입니다. 진급과 상점은 미정입니다.</p></details></main>
+<script>
+const $=id=>document.getElementById(id),key='crh.star.02'
+const spells=[
+['엑스펠리아르무스','Expelliarmus',20,'무장 해제 · 반격 피해 6 감소'],
+['스투페파이','Stupefy',30,'기절 · 반격 1회 차단'],
+['프로테고','Protego',0,'방어 후 반사 피해 6'],
+['페트리피쿠스 토탈루스','Petrificus Totalus',35,'전신 마비 · 반격 2회 차단'],
+['레덕토','Reducto',40,'장갑 파괴 · 다음 공격 +10'],
+['봄바르다','Bombarda',45,'폭발 · 추가 피해 5'],
+['프로테고 막시마','Protego Maxima',0,'보호막 · 다음 반격도 차단'],
+['섹튬셈프라','Sectumsempra',50,'검격 · 다음 턴에 추가 피해 8']]
+const herbs=['디터니','맨드레이크','길리위드','악마의 덫'],classes=[['✧ 마법 수업',30],['❧ 약초 수업',20],['◈ 어둠의 마법 방어술',30]],pages=['학교','마법책','결투장','학생 기록']
+function sky(){
+let seed=37,r=()=> (seed=seed*16807%2147483647)/2147483647
+let draw=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+return `<svg role="img" aria-label="보름달 아래 호숫가의 Hogwarts Magic 성" viewBox="0 0 800 320"><defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#15153f"/><stop offset=".65" stop-color="#8758ad"/><stop offset=".82" stop-color="#ef9d99"/><stop offset="1" stop-color="#362e64"/></linearGradient><radialGradient id="halo"><stop stop-color="#fff0d2"/><stop offset="1" stop-color="#ffdcac" stop-opacity="0"/></radialGradient></defs><path fill="url(#night)" d="M0 0h800v320H0z"/><circle cx="542" cy="115" r="128" fill="url(#halo)"/><circle cx="542" cy="115" r="52" fill="#fff0cc"/>${draw(180,()=>`<circle cx="${r()*800}" cy="${r()*190}" r="${r()*1.6}" fill="ivory"/>`)}
+<path fill="#59467f" d="M0 210L120 141 200 192 280 171 520 215 684 138 800 190V290H0"/><path fill="#312855" d="M0 161L210 240 400 205 600 230 800 169V280H0"/>
+${[[240,178,39],[329,112,44],[442,135,52],[505,165,33],[374,94,49],[287,177,54],[406,189,78],[470,203,44],[213,210,30],[540,206,36]].map(([x,y,w])=>`<g transform="translate(${x} ${y})"><path fill="#221c42" stroke="#a17d98" d="M0 80V0L${w/2} -${w*1.45} ${w} 0V180H0Z"/><path fill="#463062" d="M0 0H${w*.45}V160H0Z"/><path fill="#121334" d="M-6 0 L${w/2} -${w*1.55} ${w+6} 0Z"/>${draw(12,i=>`<rect x="${w*(.18+i%3*.29)}" y="${10+Math.floor(i/3)*21}" width="4" height="10" rx="2" fill="${r()>.38?'#ffc575':'#14102c'}"/>`)}</g>`).join('')}
+<path fill="#15142f" d="M0 220Q150 265 260 243T600 250L800 210V320H0"/><path fill="#493975" d="M90 320L320 261H565L710 320"/>${draw(75,()=>`<path stroke="#f5bc99" opacity=".48" d="M${310+r()*230} ${262+r()*56}h${r()*26}"/>`)}${draw(70,i=>`<path fill="#11112a" transform="translate(${i%2?r()*206:800-r()*200} 275) scale(${.3+r()})" d="M-20 0L-9 -32H-16L-6 -60H-11L0 -99 11 -60H6L16 -32H9L20 0Z"/>`)}</svg>`}
+
+let s=null,p=0,msg='',status=''
+function fresh(name){return {name,day:1,xp:0,g:0,w:0,m:0,h:0,hp:100,done:[false,false,false],fight:null}}
+function valid(a){
+let nums=(o,k,max=1e9)=>k.split(' ').every(i=>Number.isInteger(o[i])&&o[i]>=0&&o[i]<=max)
+let f=a.fight
+return typeof a.name==='string'&&/^[^<>&]{1,20}$/u.test(a.name)&&nums(a,'day xp g w')&&a.day&&nums(a,'m',8)&&nums(a,'h',4)&&nums(a,'hp',100)&&Array.isArray(a.done)&&a.done.length===3&&a.done.every(x=>typeof x==='boolean')&&(f===null||a.hp&&nums(f,'enemy',100)&&f.enemy&&nums(f,'block bonus cut',10)&&nums(f,'used',255))
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(s));status='자동 저장 완료'}catch{status='자동 저장 불가 · 기록을 내보내세요'}}
+function restore(a){if(!valid(a))throw Error();s=a;p=s.fight?2:0;msg='기록을 불러왔습니다.'}
+try{let raw=localStorage.getItem(key);if(raw)restore(JSON.parse(raw))}catch{status='저장소 또는 기록을 확인하세요'}
+function start(e){e.preventDefault();let name=$('name').value.trim();if(!name||/[<>&]/.test(name))return alert('이름을 입력해 주세요. < > & 제외');s=fresh(name);update('입학을 환영합니다! 마법 수업에서 첫 주문을 배우세요.')}
+function update(m){msg=m;persist();render()}
+function lesson(i){
+if(s.done[i])return
+s.done[i]=true;s.xp+=classes[i][1];s.g+=5
+let t=i===0?s.m<8?spells[s.m++][0]+' 습득':'주문 복습':i===1?s.h<4?herbs[s.h++]+' 발견':'약초 관찰':'방어 훈련'
+update(t+' · +'+classes[i][1]+' XP · +5 갈레온')}
+function sleepDay(){if(!confirm('오늘 수업을 마치고 다음 날로 이동할까요?'))return
+s.day++;s.done.fill(false);s.hp=100;update('푹 쉬었습니다. 체력이 모두 회복됐습니다.')}
+function duel(){s.hp=100;s.fight={enemy:100,block:0,bonus:0,cut:0,used:0};update('표적은 매 턴 12 피해로 반격합니다.')}
+function cast(i,state=s,report=update){
+let s=state,update=report
+let f=s.fight;if(!f||i>=s.m||i< -1)return
+let [name,,d]=spells[i]||['기본 공격','',15],guard=!d,heal=guard?Math.min(5,100-s.hp):0
+s.hp+=heal
+let hit=d+f.cut+(guard?0:f.bonus),counter=12
+f.cut=0;if(!guard)f.bonus=0
+if(i>=0&&!(f.used&(1<<i))){
+f.used|=1<<i
+switch(i){case 0:counter=6;break;case 1:f.block++;break;case 2:hit+=6;break;case 3:f.block+=2;break;case 4:f.bonus=10;break;case 5:hit+=5;break;case 6:f.block++;break;case 7:f.cut=8}}
+if(guard)counter=0
+else if(f.block){counter=0;f.block--}
+f.enemy=Math.max(0,f.enemy-hit)
+let log=name+' · 피해 '+hit+(guard?' · 회복 '+heal:'')
+if(!f.enemy){s.fight=null;s.xp+=40;s.g+=10;s.w++;return update(log+' · 승리! +40 XP · +10 갈레온')}
+s.hp=Math.max(0,s.hp-counter)
+if(!s.hp){s.fight=null;return update('패배 · 다시 도전할 수 있습니다.')}
+update(log+' · '+(counter?'반격 −'+counter:'반격 차단'))}
+function bar(n){return '<progress class="hp" max="100" value="'+n+'"></progress>'+n+' HP'}
+function arena(){
+let f=s.fight
+return !f?`<h2>마법 결투장</h2><section>◎　연습용 마법 표적 · 100 HP<p>승리 보상　40 XP · 10 갈레온</p><small>양쪽 모두 체력 100으로 시작합니다.<br>결투가 끝날 때까지 다른 활동은 잠깁니다.</small></section><button class="gold" onclick="duel()">${s.hp?'결투 시작':'재도전'}</button>`:
+`<div class="grid"><section>나${bar(s.hp)}</section><section>◎ 마법 표적${bar(f.enemy)}</section></div><small>반격 차단 ${f.block}회 · 다음 공격 +${f.bonus} · 잔여 검격 ${f.cut}</small><p><button class="gold" onclick="cast(-1)">기본 공격 · 15</button></p><div class="grid">${spells.slice(0,s.m).map(([a,b,d,t],i)=>`<button onclick="cast(${i})">${a}<small>${b}</small>${d||'방어 · 회복 5'}<small>${f.used&1<<i?'추가 효과 사용 완료':t}</small></button>`).join('')}</div>`}
+function school(){return sky()+ '<h2>오늘의 수업</h2>'+classes.map(([a,x],i)=>`<button class="lesson" onclick="lesson(${i})" ${s.done[i]?'disabled':''}><div class="row"><b>${a}</b>${s.done[i]?'✓ 이수':x+' XP · 5 갈레온'}</div><small>${[spells[s.m]?.[0]||'주문 복습',herbs[s.h]||'약초 관찰','방어 자세와 대응 훈련'][i]}</small></button>`).join('')+'<button class="gold" onclick="sleepDay()">☾　기숙사에서 잠자기 · 다음 날</button>'}
+function book(){return '<h2>마법책 · '+s.m+' / 8</h2><small>추가 효과는 결투당 각 1회 · 연습은 보상 없음</small><div class="grid books">'+spells.map(([a,b,d,t],i)=>`<article class="${i<s.m?'':'locked'}"><b>${a}</b><span>${b}</span>${d?'피해 '+d:'반격 방어 · 체력 5 회복'}<small>${t}</small>${i<s.m?`<button onclick="practice(${i})">주문 연습</button>`:'<small>🔒 미습득</small>'}</article>`).join('')+'</div>'}
+function practice(i){
+let dummy={...s,hp:90,fight:{enemy:100,block:0,bonus:0,cut:0,used:0}}
+cast(i,dummy,result=>alert(spells[i][1]+'!\n'+result+'\n연습 표적 '+dummy.fight.enemy+' HP · 나 90 → '+dummy.hp+' HP\n'+spells[i][3]))}
+function record(){return `<section><h2>${s.name} · 1학년</h2>Lv.${1+Math.floor(s.xp/100)}　총 ${s.xp} XP<p>${s.g} 갈레온 · 결투 ${s.w}승</p></section><h2>약초 도감 · ${s.h} / 4</h2><div class="grid">${herbs.map((h,i)=>'<section>'+(i<s.h?'❧ '+h:'🔒 미발견')+'</section>').join('')}</div>`}
+function render(){
+$('backup').disabled=!s;$('save').textContent='v0.2　'+status
+$('view').innerHTML=!s?`<h1>Hogwarts Magic</h1>${sky()}<form onsubmit="start(event)"><h2>✦ 입학 허가서 ✦</h2><p>첫 별이 뜨면 성문이 열립니다.<br>새로운 마법사의 이름을 적어 주세요.</p><input id="name" aria-label="마법사 이름" maxlength="20" placeholder="마법사 이름" required><button>입학하기　→</button></form>`:
+`<section><div class="row"><strong>${s.name} · Lv.${1+Math.floor(s.xp/100)}</strong><b>${s.day}일차　◉ ${s.g} 갈레온</b></div><progress max="100" value="${s.xp%100}"></progress><div class="row"><small>총 ${s.xp} XP · 다음 레벨까지 ${100-s.xp%100} XP</small><small>♥ ${s.hp} HP</small></div></section><nav>${pages.map((a,i)=>`<button class="${i===p?'active':''}" ${s.fight?'disabled':''} onclick="p=${i};msg='';render()">${a}</button>`).join('')}</nav><div class="note" role="status">${msg}</div>${[school,book,arena,record][p]()}`}
+$('backup').onclick=()=>{let a=document.createElement('a');a.download='HogwartsMagic-'+s.day+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!valid(a))throw Error();if(!s||confirm('현재 진행 기록을 교체할까요?')){restore(a);persist();render()}}catch{alert('올바른 Hogwarts Magic 기록 파일이 아닙니다.')}e.target.value=''}
+render()
+</script></html>
